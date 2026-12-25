@@ -25,6 +25,8 @@ namespace StealthGame
         private float m_Demo_GameTimer;
         private bool m_Demo_GameTimerIsTicking;
         private Label m_Demo_GameTimerLabel;
+        private int m_LastDisplayTick = -1;
+        private const float DisplayHz = 20f;
 
         void Start()
         {
@@ -97,6 +99,11 @@ namespace StealthGame
 
         void Demo_UpdateTimerLabel()
         {
+            // The clock still advances every frame. Always show the final time.
+            int tick = Mathf.FloorToInt(m_Demo_GameTimer * DisplayHz);
+            if (tick == m_LastDisplayTick && !m_IsPlayerAtExit && !m_IsPlayerCaught)
+                return;
+            m_LastDisplayTick = tick;
             m_Demo_GameTimerLabel.text = m_Demo_GameTimer.ToString("0.00");
         }
     }
