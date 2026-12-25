@@ -25,6 +25,10 @@ namespace StealthGame
         Color m_EmissionColor;
         float m_Timer;
         float m_FlickerLightIntensity;
+        float m_LastAppliedIntensity;
+        bool m_HasAppliedIntensity;
+
+        void OnEnable() => m_HasAppliedIntensity = false;
     
         static readonly int k_EmissionColorID = Shader.PropertyToID (k_EmissiveColorName);
     
@@ -55,6 +59,11 @@ namespace StealthGame
                 ChangeAnimatedFlickerLightIntensity ();
             }
             
+            // Preserve the first frame and reapply after reactivation.
+            if (m_HasAppliedIntensity && m_LastAppliedIntensity == m_FlickerLightIntensity)
+                return;
+            m_HasAppliedIntensity = true;
+            m_LastAppliedIntensity = m_FlickerLightIntensity;
             flickeringLight.intensity = m_FlickerLightIntensity;
             m_FlickeringMaterial.SetColor (k_EmissionColorID, m_EmissionColor * m_FlickerLightIntensity * k_LightIntensityToEmission);
         }
