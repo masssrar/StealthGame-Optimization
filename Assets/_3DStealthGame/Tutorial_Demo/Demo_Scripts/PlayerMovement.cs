@@ -12,6 +12,10 @@ namespace StealthGame
         public float walkSpeed = 1.0f;
         public float turnSpeed = 20f;
 
+        static readonly int WalkingId = Animator.StringToHash("IsWalking");
+        bool? lastWalking;
+        void OnEnable() => lastWalking = null;
+
         Animator m_Animator;
         Rigidbody m_Rigidbody;
         AudioSource m_AudioSource;
@@ -19,7 +23,7 @@ namespace StealthGame
         Quaternion m_Rotation = Quaternion.identity;
     
         // DEMO
-        private List<string> m_OwnedKeys = new();
+        private List<string> m_OwnedKeys = new List<string>();
 
         void Start ()
         {
@@ -43,7 +47,11 @@ namespace StealthGame
             bool hasHorizontalInput = !Mathf.Approximately (horizontal, 0f);
             bool hasVerticalInput = !Mathf.Approximately (vertical, 0f);
             bool isWalking = hasHorizontalInput || hasVerticalInput;
-            m_Animator.SetBool ("IsWalking", isWalking);
+            if (lastWalking != isWalking)
+            {
+                m_Animator.SetBool(WalkingId, isWalking);
+                lastWalking = isWalking;
+            }
         
             if (isWalking)
             {
@@ -52,7 +60,7 @@ namespace StealthGame
                     m_AudioSource.Play();
                 }
             }
-            else
+            else if (m_AudioSource.isPlaying)
             {
                 m_AudioSource.Stop ();
             }

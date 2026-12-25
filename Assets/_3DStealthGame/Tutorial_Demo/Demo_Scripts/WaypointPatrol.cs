@@ -29,16 +29,20 @@ namespace StealthGame
                 return;
             }
 
-            Vector3 currentToTarget = currentWaypoint.position - m_RigidBody.position;
+            Vector3 position = m_RigidBody.position;
+            Vector3 currentToTarget = currentWaypoint.position - position;
+            float distance = currentToTarget.magnitude;
 
-            if (currentToTarget.magnitude < 0.1f)
+            if (distance < 0.1f)
             {
                 m_CurrentWaypointIndex = (m_CurrentWaypointIndex + 1) % waypoints.Length;
             }
 
-            Quaternion forwardRotation = Quaternion.LookRotation(currentToTarget);
+            if (distance <= 0.00001f) return;
+            Vector3 direction = currentToTarget / distance;
+            Quaternion forwardRotation = Quaternion.LookRotation(direction);
             m_RigidBody.MoveRotation(forwardRotation);
-            m_RigidBody.MovePosition(m_RigidBody.position + currentToTarget.normalized * moveSpeed * Time.deltaTime);
+            m_RigidBody.MovePosition(position + direction * moveSpeed * Time.deltaTime);
         }
 
         private void OnDisable()
