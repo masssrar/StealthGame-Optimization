@@ -3,6 +3,7 @@ using UnityEngine;
 
 public class Lab5PoolBenchmark : MonoBehaviour
 {
+    private Lab5ObjectPool owner;
     public GameObject prefab;
     public int count = 200;
     public Lab5ObjectPool pool;
@@ -12,8 +13,11 @@ public class Lab5PoolBenchmark : MonoBehaviour
     [ContextMenu("Run Pool Benchmark")]
     public void RunPool()
     {
-        spawned.Clear();
-        long before = System.GC.GetTotalMemory(false);
+        if (!pool || count < 1) { Debug.Log("Check Pool and Count"); return; }
+        Release();
+        int createdBefore = pool.TotalCreated;
+        owner = pool;
+        long before = System.GC.GetAllocatedBytesForCurrentThread();
 
         for (int i = 0; i < count; i++)
         {
@@ -21,15 +25,15 @@ public class Lab5PoolBenchmark : MonoBehaviour
             spawned.Add(obj);
         }
 
-        long after = System.GC.GetTotalMemory(false);
-        Debug.Log($"[Pool] Spawned {count}, GC delta {(after - before) / 1024} KB, total created {pool.TotalCreated}");
+        long after = System.GC.GetAllocatedBytesForCurrentThread();
+        Debug.Log($"[Pool] Spawned {count}, thread allocated {after - before} B, new {pool.TotalCreated-createdBefore}, total created {pool.TotalCreated}");
     }
 
     [ContextMenu("Run Instantiate Benchmark")]
     public void RunInstantiate()
     {
-        spawned.Clear();
-        long before = System.GC.GetTotalMemory(false);
+        Release();
+        long before = System.GC.GetAllocatedBytesForCurrentThread();
 
         for (int i = 0; i < count; i++)
         {
@@ -37,18 +41,30 @@ public class Lab5PoolBenchmark : MonoBehaviour
             spawned.Add(obj);
         }
 
-        long after = System.GC.GetTotalMemory(false);
-        Debug.Log($"[Instantiate] Spawned {count}, GC delta {(after - before) / 1024} KB");
+        long after = System.GC.GetAllocatedBytesForCurrentThread();
+        Debug.Log($"[Instantiate] Spawned {count}, thread allocated {after - before} B");
     }
 
     [ContextMenu("Destroy All")]
     public void DestroyAll()
     {
-        foreach (var obj in spawned)
-            if (obj != null) Destroy(obj);
-        spawned.Clear();
-        Debug.Log("[Benchmark] Destroyed all");
+        Release();
+        Debug.Log("[Pool] Batch released");
     }
+
+    private void Release()
+    {
+        foreach (var obj in spawned)
+        {
+            if (!obj) continue;
+            if (owner) owner.Return(obj);
+            else Destroy(obj);
+        }
+        spawned.Clear();
+        owner = null;
+    }
+
+    private void OnDestroy() => Release();
 
     private Vector3 RandomPosition()
     {

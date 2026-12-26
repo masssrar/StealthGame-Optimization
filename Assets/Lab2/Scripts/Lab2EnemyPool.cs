@@ -48,24 +48,26 @@ public class Lab2EnemyPool : MonoBehaviour
     {
         if (enemy == null) return;
 
-        activeEnemies.Remove(enemy);
+        if (!activeEnemies.Remove(enemy)) return;
         enemy.SetActive(false);
         pool.Enqueue(enemy);
     }
 
     public void ReturnAll()
     {
-        var copy = new List<GameObject>(activeEnemies);
-        foreach (var enemy in copy)
+        while (activeEnemies.Count > 0)
         {
-            ReturnEnemy(enemy);
+            int last = activeEnemies.Count - 1;
+            var enemy = activeEnemies[last];
+            activeEnemies.RemoveAt(last);
+            if (!enemy) continue;
+            enemy.SetActive(false);
+            pool.Enqueue(enemy);
         }
-
-        Debug.Log($"[Lab2] Returned {copy.Count} enemies to pool. Pool: {pool.Count}, Active: {activeEnemies.Count}");
     }
 
     public void LogStats()
     {
-        Debug.Log($"[Lab2] Pool stats — TotalCreated: {TotalCreated}, Pool: {pool.Count}, Active: {activeEnemies.Count}");
+        Debug.Log($"[Lab2] Pool stats â€” TotalCreated: {TotalCreated}, Pool: {pool.Count}, Active: {activeEnemies.Count}");
     }
 }

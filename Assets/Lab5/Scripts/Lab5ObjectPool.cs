@@ -11,8 +11,11 @@ public class Lab5ObjectPool : MonoBehaviour
 
     public int TotalCreated => totalCreated;
 
-    private void Awake()
+    private bool warmed;
+    private void WarmUp()
     {
+        if (warmed) return;
+        warmed = true;
         for (int i = 0; i < initialSize; i++)
         {
             GameObject obj = Instantiate(prefab, transform);
@@ -24,6 +27,7 @@ public class Lab5ObjectPool : MonoBehaviour
 
     public GameObject Get(Vector3 position)
     {
+        WarmUp();
         if (pool.Count == 0)
         {
             GameObject extra = Instantiate(prefab, transform);
